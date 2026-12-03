@@ -5,27 +5,80 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blog - Judô e Vida</title>
     <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 16px;
+        }
         header {
             background-color: #ce1515;
-            color: #000000;
+            color: #ffffff; /* Branco melhora o contraste com o vermelho */
             text-align: center;
             max-width: 800px;
             margin: 0 auto;
-            padding: 16px;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
         }
         main {
             background-color: #773535;
             color: #fffffff6;
             max-width: 800px;
             margin: 0 auto;
-            padding: 16px;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
         }
         img {
-            width: 180px;        
-            height: auto;        
-            display: block;      
-            margin: 0 auto 16px; 
-            border-radius: 8px; 
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            display: block;
+            margin: 0 auto 16px;
+            border-radius: 50%; /* Deixa o logotipo perfeitamente circular */
+            border: 3px solid #ffffff;
+        }
+        article {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 16px;
+            border-radius: 8px;
+        }
+        .autor {
+            font-size: 0.9rem;
+            color: #e0e0e0;
+            margin-top: -10px;
+        }
+        /* Estilo do sistema de curtidas */
+        .like-container {
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-like {
+            background-color: #ffffff;
+            color: #773535;
+            border: none;
+            padding: 8px 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.1s ease, background-color 0.2s ease;
+        }
+        .btn-like:hover {
+            background-color: #f0f0f0;
+        }
+        .btn-like:active {
+            transform: scale(0.95);
+        }
+        /* Estilo quando o botão já está curtido */
+        .btn-like.curtido {
+            background-color: #ce1515;
+            color: #ffffff;
+            border: 1px solid #ffffff;
         }
     </style>
 </head>
@@ -37,9 +90,74 @@
 
     <main>
         <img src="imagem-blog.png" alt="Logotipo circular do blog Judô e Vida em tons de azul escuro e branco, apresentando um kimono integrada com elementos visuais de conhecimento e impacto humano.">
-        <h2>Meu primeiro post</h2>
-        <p>Por: João Vitor Alves Pires de Borba</p>
-        <p>Boas-Vindas ao meu blog! Aqui vou compartilhar meus pensamentos sobre o Judô, esse esporte que todo mundo ama.</p>
+        
+        <article>
+            <h2>Meu primeiro post</h2>
+            <p class="autor">Por: João Vitor Alves Pires de Borba</p>
+            <p>Boas-Vindas ao meu blog! Aqui vou compartilhar meus pensamentos sobre o Judô, esse esporte que todo mundo ama.</p>
+
+            <!-- Sistema de Curtidas -->
+            <div class="like-container">
+                <button id="btn-like-post1" class="btn-like" onclick="alternarCurtida('post1')">
+                    <span id="icone-post1">🤍</span>
+                    <span id="texto-post1">Curtir</span>
+                </button>
+                <span id="contador-post1">0 curtidas</span>
+            </div>
+        </article>
     </main>
+
+    <script>
+        // Carrega o estado salvo assim que a página abre
+        document.addEventListener("DOMContentLoaded", () => {
+            atualizarInterface('post1');
+        });
+
+        function alternarCurtida(postId) {
+            // Verifica no navegador se o usuário já curtiu este post
+            let jaCurtiu = localStorage.getItem(postId + '_curtido') === 'true';
+            let totalCurtidas = parseInt(localStorage.getItem(postId + '_total')) || 0;
+
+            if (jaCurtiu) {
+                // Remove a curtida
+                jaCurtiu = false;
+                totalCurtidas = Math.max(0, totalCurtidas - 1);
+            } else {
+                // Adiciona a curtida
+                jaCurtiu = true;
+                totalCurtidas += 1;
+            }
+
+            // Salva os novos valores no navegador
+            localStorage.setItem(postId + '_curtido', jaCurtiu);
+            localStorage.setItem(postId + '_total', totalCurtidas);
+
+            // Atualiza a tela
+            atualizarInterface(postId);
+        }
+
+        function atualizarInterface(postId) {
+            const jaCurtiu = localStorage.getItem(postId + '_curtido') === 'true';
+            const totalCurtidas = parseInt(localStorage.getItem(postId + '_total')) || 0;
+
+            const botao = document.getElementById('btn-like-' + postId);
+            const icone = document.getElementById('icone-' + postId);
+            const texto = document.getElementById('texto-' + postId);
+            const contador = document.getElementById('contador-' + postId);
+
+            if (jaCurtiu) {
+                botao.classList.add('curtido');
+                icone.textContent = '❤️';
+                texto.textContent = 'Curtido';
+            } else {
+                botao.classList.remove('curtido');
+                icone.textContent = '🤍';
+                texto.textContent = 'Curtir';
+            }
+
+            // Ajusta o plural/singular do texto
+            contador.textContent = totalCurtidas === 1 ? '1 curtida' : `${totalCurtidas} curtidas`;
+        }
+    </script>
 </body>
 </html>
